@@ -19,7 +19,7 @@ def calculate_rrg(tickers, benchmark, interval, window=14, tail_length=5):
 
     all_tickers = list(tickers.keys()) + [benchmark]
     
-    # Download data using period to bypass holiday restrictions
+    # Download data safely
     data = yf.download(all_tickers, period=period, interval=interval, progress=False)
     
     if data.empty:
@@ -109,10 +109,10 @@ def plot_rrg(jdk_rs_ratio, jdk_rs_momentum, tickers, timeframe_title):
     )
     return fig
 
-# ETF tickers that have stable data across all intervals
+# FIXED: 'NETFIT.NS' ki jagah highly liquid 'ITBEES.NS' use kiya hai taaki data leak/gaps na aayein
 sector_etfs = {
     'BANKBEES.NS': 'BANKING',
-    'NETFIT.NS': 'IT',
+    'ITBEES.NS': 'IT SECTOR',
     'CONSUMBEES.NS': 'FMCG',
     'AUTOBEES.NS': 'AUTO',
     'PHARMABEES.NS': 'PHARMA',
@@ -124,8 +124,9 @@ benchmark_idx = 'NIFTYBEES.NS'
 st.sidebar.header("Settings")
 tail = st.sidebar.slider("Tail Length (History)", min_value=3, max_value=10, value=5)
 
+# Modern Python 3.14 safe state management (Purane st.clear_cache hata diye)
 if st.sidebar.button("🔄 Refresh Data"):
-    st.clear_cache()
+    st.cache_data.clear()
     st.rerun()
 
 tab1, tab2, tab3, tab4 = st.tabs(["Hourly", "Daily", "Weekly", "Monthly"])
